@@ -5,8 +5,8 @@ class DataAligner:
     """Classe para alinhamento temporal e espacial entre LiDAR e ERA5."""
     @staticmethod
     def adjust_utc(df: pd.DataFrame, hours: int = 3) -> pd.DataFrame:
-        """Ajusta o fuso horário (LiDAR local UTC-3 para UTC)."""
-        df.index = df.index + pd.Timedelta(hours=hours)
+        """Ajusta o fuso horário (LiDAR local UTC-3 para UTC) e arredonda para a grade de 10min."""
+        df.index = (df.index + pd.Timedelta(hours=hours)).round('10min')
         return df
 
     @staticmethod
@@ -17,7 +17,6 @@ class DataAligner:
         """
         df_resampled = df_lidar[['ws100']].resample('1h', offset='30min').mean()
         df_resampled.index = df_resampled.index + pd.Timedelta(minutes=30)
-
         return df_resampled.rename(columns={'ws100': 'ws100_lidar'})
              
     @staticmethod
